@@ -8,7 +8,7 @@ Prolog interaktif: sebuah buku 3D di atas waduk malam. Geser sampulnya, balik ha
 
 1. Unggah **seluruh isi** folder ini ke cabang `main` (`index.html` harus berada di akar repo).
 2. **Settings → Pages → Source: Deploy from a branch → main / (root) → Save.**
-3. Setelah satu atau dua menit: https://naufaldm7-droid.github.io/Held-in-transit/
+3. Setelah satu atau dua menit: https://naufaldm7-droid.github.io/held/
 
 ## Mengubah atau menambah cerita
 
