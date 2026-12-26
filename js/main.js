@@ -22,14 +22,15 @@ const sek = [...document.querySelectorAll('#naskah section')], cat = [...documen
 if (renderer) mulai().catch(e => { console.error(e); document.body.classList.add('tanpa3d'); });
 else sek[0].style.visibility = 'visible';
 
+const jeda = () => FILM ? 0 : new Promise(r => { const c = new MessageChannel(); requestAnimationFrame(() => c.port2.postMessage(0)); c.port1.onmessage = r; setTimeout(r, 60); }); // beri napas ke peramban
 async function mulai() {
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.localClippingEnabled = true; renderer.info.autoReset = !FILM;
-  const man = new THREE.LoadingManager(), siap = new Promise(r => man.onLoad = r); man.onProgress = (u, a, b) => { $('#tahun').textContent = 1978 + Math.round(a / b * 40); };
-  muatTekstur(man, Math.min(8, renderer.capabilities.getMaxAnisotropy()));
+  const man = new THREE.LoadingManager(), siap = new Promise(r => man.onLoad = r); 
+  const TEKS = muatTekstur(man, Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   await Promise.all([siap, document.fonts.load('40px "Rozan"'), document.fonts.load('600 40px "Jost"')]);
   buatMaterial(); const D = buatDunia(renderer, Q), B = buatBuku(), poros = new THREE.Group(); poros.add(B.g); D.scene.add(poros);
   const pg = new THREE.Group(); pg.position.y = DASAR; D.scene.add(pg); KLIP.constant = -(PT + DASAR - .003);
-  const A = []; for (let i = 0; i < N; i++) { const a = ADEGAN[CERITA[i].adegan](); a.k = 0; a.waktu = 0; a.g.visible = false; pg.add(a.g); A.push(a); a.parts.forEach(p => p.y = p.o.position.y); $('#tahun').textContent = 2018 + Math.round(i / N * 8); if (!FILM) await new Promise(r => setTimeout(r)); }
+  const A = []; for (let i = 0; i < N; i++) { const a = ADEGAN[CERITA[i].adegan](); a.k = 0; a.waktu = 0; a.g.visible = false; pg.add(a.g); A.push(a); a.parts.forEach(p => p.y = p.o.position.y); await jeda(); }
 
   // ---------- keadaan ----------
   let P = -1, Pv = 0, tuju = -1, seret = null, dik = 0, wd = 0, T = 0, aktif = -1, sentuh = {x: 0, y: 0, hx: 0, hy: 0}, putarX = 0, putarV = 0, sr = -1, tinggi = 0, lebar = 0, usia = 0;
@@ -71,7 +72,7 @@ async function mulai() {
       const x = a.k * 1.55; for (const q of a.parts) q.o.position.y = q.y - (1 - muncul(x - q.d)) * q.h; a.update(T, dt, muncul(x - .25), D);
       for (const [L, s] of [[D.lampA, a.lA], [D.lampB, a.lB]]) { L.color.set(s.c); L.position.copy(s.p); L.position.y += DASAR; L.intensity = s.i * .5 * halus(a.k, .3, 1); } lA = a; }
     if (!lA) D.lampA.intensity = D.lampB.intensity = 0; D.airU.hangat.value.set(1, .62, .3).multiplyScalar(.35 + D.lampA.intensity * .8 + D.lampB.intensity * .7);
-    D.kunci.intensity = lerp(330, 98, o); D.kunci.color.setRGB(1, lerp(.80, .66, o), lerp(.60, .37, o)); D.isi.intensity = lerp(2.2, .55, o); D.U.terang.value = Math.min(1, D.U.terang.value + dt / 2.6);
+    D.kunci.intensity = lerp(265, 98, o); D.kunci.color.setRGB(1, lerp(.80, .66, o), lerp(.60, .37, o)); D.isi.intensity = lerp(2.2, .55, o); D.U.terang.value = Math.min(1, D.U.terang.value + dt / 2.6);
     putarX += putarV * dt; putarV *= 1 - 4 * dt; putarX *= 1 - 1.1 * dt; sentuh.hx = lerp(sentuh.hx, sentuh.x, 1 - Math.exp(-dt * 3)); sentuh.hy = lerp(sentuh.hy, sentuh.y, 1 - Math.exp(-dt * 3));
     const nm = CERITA[Math.round(P)]?.adegan; S.suasana(nm === 'beranda' ? D.laju ?? 1 : 0, nm === 'keretaPindah' || nm === 'relMenyelam' ? .5 : 0); if (T - wd > 5 && !seret) { wd = T; D.riak((Math.random() - .5) * 5, 1.4 + Math.random() * 2, .7); }
     D.maju(dt); kamera(dt); teks(dt);
@@ -95,11 +96,21 @@ async function mulai() {
   $('#amplop .tutup').onclick = () => document.body.classList.remove('surat');
   $('#ulang').onclick = () => { document.body.classList.remove('terkirim'); ke(-1); };
 
-  // pemanasan shader agar balik halaman pertama tidak tersendat
-  langkah(1 / 60); for (const a of A) a.g.visible = true; try { renderer.compile(D.scene, cam); } catch (e) {} D.gambar(); if (!FILM && !Q.cepat) for (const a of A) { A.forEach(b => b.g.visible = b === a); a.update(0, .016, 1, D); D.gambar(); await new Promise(r => setTimeout(r)); } A.forEach(a => { a.g.visible = false; a.waktu = 0; a.k = 0; }); D.U.terang.value = 0;
-  $('#tahun').textContent = 2026; document.body.classList.add('siap');
+  // Siapkan dunia satu per satu di kanvas mungil: tekstur, shader (paralel), lalu satu gambar uji.
+  async function hangatkan(a) {
+    A.forEach(b => b.g.visible = b === a); a.parts.forEach(q => q.o.position.y = q.y); a.update(0, .016, 1, D);
+    await Promise.race([renderer.compileAsync(a.g, cam, D.scene).catch(() => 0), new Promise(r => setTimeout(r, 2500))]); A.forEach(b => b.g.visible = b === a); D.gambar(); a.g.visible = false; a.waktu = a.k = 0; }
+  const segera = !FILM && !Q.cepat; let sisa = [];
+  if (segera) { for (const t of Object.values(TEKS)) { renderer.initTexture(t); await jeda(); } D.ukur(64, 96, 1); }
+  langkah(1 / 60); D.gambar(); // pengujian ini menyetel bidang potong, jadi shader berikutnya tepat sekali jadi
+  if (segera) { for (let i = 0; i < N; i++) { if (i > 0 && performance.now() > 9000) { sisa = A.slice(i); break; } await jeda(); await hangatkan(A[i]); } D.ukur(lebar, tinggi, dpr); }
+  D.U.terang.value = 0; P = tuju = -1; Pv = 0; T = 0;
+  if (!FILM) { langkah(1 / 60); D.gambar(); D.U.terang.value = 0; const el = $('#tahun'); await jeda();
+    try { const an = el.animate([{transform: getComputedStyle(el).transform}, {transform: 'translate3d(0,-57.6em,0)'}], {duration: 1500, easing: 'cubic-bezier(.35,0,.12,1)', fill: 'forwards'}); await Promise.race([an.finished, new Promise(r => setTimeout(r, 1900))]); } catch (e) {} await new Promise(r => setTimeout(r, 260)); }
+  document.body.classList.add('siap');
   window.HIT = {langkah, gambar: D.gambar, D, A, ke, loncat(i) { P = tuju = i; Pv = 0; }, ketuk: ketukAdegan, set P(v) { P = v; Pv = 0; }, get P() { return P; }, get T() { return T; }, tahan(v) { tuju = v; }, putar(v) { putarX = v; }, ukur, renderer};
   if (FILM) return;
-  let lalu = performance.now(), n = 0, sum = 0; const putaran = now => { requestAnimationFrame(putaran); const ms = now - lalu; lalu = now; if (document.hidden) return; langkah(Math.min(.05, ms / 1000)); D.gambar(); if (ms < 200) { sum += ms; if (++n === 50) { const r = sum / n; n = sum = 0; if (r > 25 && dpr > .85) { dpr = Math.max(.85, dpr * .82); D.ukur(lebar, tinggi, dpr); } } } };
+  (async () => { for (const a of sisa) { await new Promise(r => setTimeout(r, 350)); if (P > -.98 || a.k > 0) continue; await renderer.compileAsync(a.g, cam, D.scene).catch(() => 0); } })();
+  let lalu = performance.now(), n = -30, sum = 0; const putaran = now => { requestAnimationFrame(putaran); const ms = now - lalu; lalu = now; if (document.hidden) return; langkah(Math.min(.05, ms / 1000)); D.gambar(); if (ms < 200) { if (n >= 0) sum += ms; if (++n === 50) { const r = sum / n; n = sum = 0; if (r > 25 && dpr > .85) { dpr = Math.max(.85, dpr * .82); D.ukur(lebar, tinggi, dpr); } } } };
   requestAnimationFrame(putaran);
 }

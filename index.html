@@ -5,11 +5,14 @@
 <meta name="description" content="Bagaimana kalau sebuah surat tiba sebelum sempat ditulis?">
 <meta property="og:title" content="Held in Transit"><meta property="og:description" content="1978 – 2026"><meta property="og:type" content="website"><meta property="og:image" content="https://naufaldm7-droid.github.io/Held-in-transit/assets/kartu.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#050b16"><link rel="icon" href="assets/ikon.png">
+<link rel="preload" href="assets/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/gaya.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<link rel="modulepreload" href="vendor/three.module.min.js"><link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/kit.js"><link rel="modulepreload" href="js/adegan.js">
 </head><body>
 <canvas id="panggung" aria-label="Buku tiga dimensi di atas air"></canvas>
-<div id="muat"><span id="tahun">1978</span></div>
+<div id="muat" role="status" aria-label="Membuka"><div id="gulung"><div id="tahun" aria-hidden="true"></div></div></div>
+<script>document.getElementById("tahun").innerHTML=Array.from({length:49},function(_,i){return"<i>"+(1978+i)+"</i>"}).join("")</script>
 <img id="logo" src="assets/judul.png" alt="Held in Transit">
 <button id="bunyi" aria-label="Suara" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
 <main id="naskah"></main>

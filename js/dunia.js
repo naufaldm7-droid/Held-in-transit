@@ -100,7 +100,7 @@ export function buatDunia(renderer, Q) {
       if(k>.02){vec2 e=px*k;c=(c*2.+texture2D(m,v+e*vec2(1.,.4)).rgb+texture2D(m,v+e*vec2(-1.,-.4)).rgb+texture2D(m,v+e*vec2(.4,-1.)).rgb+texture2D(m,v+e*vec2(-.4,1.)).rgb+texture2D(m,v+e*vec2(.8,.9)).rgb+texture2D(m,v+e*vec2(-.8,-.9)).rgb)/8.;}
       c+=texture2D(b,v).rgb*.42;vec2 q=(v-.5)*vec2(min(asp,1.)*1.1+.2,1.);c*=1.-dot(q,q)*.95;
       c=aces(c*1.18);c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.08);c=pow(c,vec3(1./2.2));c+=(hs(v*917.+fract(t)*3.1)-.5)*.028;
-      gl_FragColor=vec4(c*fd,1.);}`);
+      gl_FragColor=vec4(mix(vec3(.0196,.0431,.0863),c,fd),1.);}`);
   const lukis = (m, t) => { fq.material = m; renderer.setRenderTarget(t); renderer.render(fs, fc); };
 
   const D = {scene, cam, U, kunci, tepi, isi, lampA, lampB, airU, tebar, dpr: 1,
