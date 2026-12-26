@@ -3,8 +3,8 @@
 export const CERITA = [
   {adegan: 'kotakPos', tanya: 'sebuah [surat] tiba sebelum sempat ditulis?', bait: 'Di peron ini, sebuah kotak besi menelan nama dan memuntahkan tahun.',
     angka: '1949', catatan: 'Kurt Gödel menemukan celah dalam persamaan Einstein: waktu boleh berjalan melingkar.', ketuk: 'ketuk kotaknya'},
-  {adegan: 'relMenyelam', tanya: '[rel] ini terus berjalan setelah kereta terakhirnya pulang?', bait: 'Air menutupnya seperti kelopak mata. Besinya masih menghadap selatan.',
-    angka: '1 Mei 1978', catatan: 'Jalur Wonogiri ke Baturetno ditutup. Usianya hampir 55 tahun. Sebagian kini terbaring di dasar waduk.', ketuk: 'ketuk relnya'},
+  {adegan: 'relMenyelam', tanya: '[rel] ini terus berjalan setelah kereta terakhirnya pulang?', bait: 'Air menutupnya seperti kelopak mata. Relnya sudah pergi, bayangannya belum.',
+    angka: '1 Mei 1978', catatan: 'Jalur Wonogiri ke Baturetno ditutup di usia 54 tahun. Kini relnya sudah tidak ada.', ketuk: 'ketuk relnya'},
   {adegan: 'bendungan', tanya: '[tidur] nyenyak sebuah kota dijahit dari selimut desa lain?', bait: 'Sungai dijinakkan. Aumnya pindah ke dada orang-orang hulu.',
     angka: '4000 → 400', catatan: 'Meter kubik per detik. Banjir yang datang, dan banjir yang diizinkan lewat.', ketuk: 'buka pintunya'},
   {adegan: 'desaTenggelam', tanya: '[lampu] di dasar waduk belum sempat dipadamkan?', bait: 'Lima puluh satu desa menahan napas dalam satu tarikan.',
