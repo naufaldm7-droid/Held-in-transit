@@ -93,13 +93,13 @@ export function buatDunia(renderer, Q) {
   const vs = `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`, sm = (u, f, b) => new THREE.ShaderMaterial({uniforms: u, vertexShader: vs, fragmentShader: 'varying vec2 v;' + f, depthTest: false, depthWrite: false, ...(b ? {blending: THREE.AdditiveBlending, transparent: true} : {})});
   const mT = sm({m: {value: null}, px: {value: new THREE.Vector2()}, a: {value: 1}}, `uniform sampler2D m;uniform vec2 px;uniform float a;void main(){vec3 c=texture2D(m,v).rgb*4.;c+=texture2D(m,v+px).rgb+texture2D(m,v-px).rgb+texture2D(m,v+vec2(px.x,-px.y)).rgb+texture2D(m,v+vec2(-px.x,px.y)).rgb;c/=8.;if(a>.5){float l=max(c.r,max(c.g,c.b));c*=smoothstep(.75,2.2,l);c=min(c,vec3(12.));}gl_FragColor=vec4(c,1.);}`);
   const mN = sm({m: {value: null}, px: {value: new THREE.Vector2()}, k: {value: 1}}, `uniform sampler2D m;uniform vec2 px;uniform float k;void main(){vec3 c=vec3(0.);c+=texture2D(m,v+vec2(-2.,0.)*px).rgb+texture2D(m,v+vec2(2.,0.)*px).rgb+texture2D(m,v+vec2(0.,2.)*px).rgb+texture2D(m,v+vec2(0.,-2.)*px).rgb;c+=2.*(texture2D(m,v+px).rgb+texture2D(m,v-px).rgb+texture2D(m,v+vec2(px.x,-px.y)).rgb+texture2D(m,v+vec2(-px.x,px.y)).rgb);gl_FragColor=vec4(c/12.*k,1.);}`, true);
-  const mA = sm({m: {value: null}, b: {value: null}, t: U.t, fd: U.terang, px: {value: new THREE.Vector2()}, asp: {value: 1}, fokus: {value: .36}}, `uniform sampler2D m,b;uniform float t,fd,asp,fokus;uniform vec2 px;
+  const mA = sm({m: {value: null}, b: {value: null}, t: U.t, fd: U.terang, px: {value: new THREE.Vector2()}, asp: {value: 1}, fokus: {value: .36}, bt: {value: window.KLIP ? 0 : .028}}, `uniform sampler2D m,b;uniform float t,fd,asp,fokus,bt;uniform vec2 px;
     vec3 aces(vec3 x){x*=.92;const mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=A*x;x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081);return clamp(B*x,0.,1.);}
     float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
     void main(){float k=smoothstep(.20,.62,abs(v.y-fokus))*1.7;vec3 c=texture2D(m,v).rgb;
       if(k>.02){vec2 e=px*k;c=(c*2.+texture2D(m,v+e*vec2(1.,.4)).rgb+texture2D(m,v+e*vec2(-1.,-.4)).rgb+texture2D(m,v+e*vec2(.4,-1.)).rgb+texture2D(m,v+e*vec2(-.4,1.)).rgb+texture2D(m,v+e*vec2(.8,.9)).rgb+texture2D(m,v+e*vec2(-.8,-.9)).rgb)/8.;}
       c+=texture2D(b,v).rgb*.42;vec2 q=(v-.5)*vec2(min(asp,1.)*1.1+.2,1.);c*=1.-dot(q,q)*.95;
-      c=aces(c*1.18);c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.08);c=pow(c,vec3(1./2.2));c+=(hs(v*917.+fract(t)*3.1)-.5)*.028;
+      c=aces(c*1.18);c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.08);c=pow(c,vec3(1./2.2));c+=(hs(v*917.+fract(t)*3.1)-.5)*bt;
       gl_FragColor=vec4(mix(vec3(.0196,.0431,.0863),c,fd),1.);}`);
   const lukis = (m, t) => { fq.material = m; renderer.setRenderTarget(t); renderer.render(fs, fc); };
 

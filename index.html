@@ -3,14 +3,17 @@
 <title>Held in Transit</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Bagaimana kalau sebuah surat tiba sebelum sempat ditulis?">
-<meta property="og:title" content="Held in Transit"><meta property="og:description" content="1978 – 2026"><meta property="og:type" content="website"><meta property="og:image" content="https://naufaldm7-droid.github.io/held/assets/kartu.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Held in Transit"><meta property="og:description" content="1978 – 2026"><meta property="og:type" content="website"><meta property="og:image" content="https://naufaldm7-droid.github.io/Held-in-transit/assets/kartu.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#050b16"><link rel="icon" href="assets/ikon.png">
 <link rel="preload" href="assets/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/gaya.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<link rel="modulepreload" href="vendor/three.module.min.js"><link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/kit.js"><link rel="modulepreload" href="js/adegan.js">
+<link rel="preload" href="klip/tutup.jpg" as="image">
+<link rel="modulepreload" href="js/naskah.js">
 </head><body>
 <canvas id="panggung" aria-label="Buku tiga dimensi di atas air"></canvas>
+<div id="klip" aria-label="Buku tiga dimensi di atas air"><div class="isi"><span id="namamu"></span></div></div>
+<canvas id="efek" aria-hidden="true"></canvas>
 <div id="muat" role="status" aria-label="Membuka"><div id="gulung"><div id="tahun" aria-hidden="true"></div></div></div>
 <script>document.getElementById("tahun").innerHTML=Array.from({length:49},function(_,i){return"<i>"+(1978+i)+"</i>"}).join("")</script>
 <img id="logo" src="assets/judul.png" alt="Held in Transit">
@@ -22,5 +25,5 @@
 <div id="amplop"><form><button type="button" class="tutup" aria-label="Tutup">×</button><p class="skr">Kepada siapa pun yang mengosongkan kotak ini,</p><label for="nama">siapa namamu?</label><input id="nama" maxlength="28" autocomplete="off" placeholder="tulis di sini"><button class="kirim">Tulis di amplop</button></form></div>
 <div id="akhir"><img src="assets/judul.png" alt="Held in Transit"><img src="assets/nama.png" alt="N. Rozan"><button id="ulang">tutup bukunya</button></div>
 <noscript><p style="color:#eee;padding:20vh 8vw">Bagaimana kalau sebuah surat tiba sebelum sempat ditulis?</p></noscript>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/mulai.js"></script>
 </body></html>
