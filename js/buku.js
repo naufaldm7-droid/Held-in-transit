@@ -1,6 +1,6 @@
 // Buku lentur: sampul papan berkain yang bisa menekuk, blok kertas, lembar lepas yang terangkat, dan beberapa lembar yang dibalik.
 import {THREE, W, H, PT, tex, lerp, clamp, halus} from './kit.js';
-const W6 = window.KLIP ? Math.PI / 3 : .95; // klip berulang tepat tiap 6 detik
+const w6 = window.KLIP ? Math.PI / 3 : 0, W6 = w6 || .95; // klip berulang tepat tiap 6 detik
 const N = 36, MZ = 14, C = .03, HB = PT - C;
 
 // lekuk halus di GPU, berlaku juga untuk bayangannya
@@ -55,9 +55,9 @@ export function buatBuku() {
   return {g, kiri, set(buka, posisi, dt, T, goyang = 0) {
     const pg = (b, bv, tuju, k, c) => { bv += (k * (tuju - b) - c * bv) * dt; return [b + bv * dt, bv]; }; vb = lerp(vb, (buka - lamaB) / Math.max(dt, 1e-3), 1 - Math.exp(-dt * 14)); lamaB = buka;
     kiri.rotation.z = Math.PI * buka; pp.rotation.z = Math.PI / 2 * buka; pp.position.y = lerp(PT, .055, halus(buka)); pp.scale.y = lerp(1, .55, buka);
-    const tutup = 1 - halus(buka, 0, .25), napas = tutup * (.12 * Math.sin(T * W6) + .045 * Math.sin(T * W6 * 2 + 1) - .03) + goyang * tutup;
+    const tutup = 1 - halus(buka, 0, .25), napas = tutup * (.12 * Math.sin(T * W6) + .045 * Math.sin(T * (w6 * 2 || 1.7) + 1) - .03) + goyang * tutup;
     [bA, bAv] = pg(bA, bAv, napas, 70, 7); [bB, bBv] = pg(bB, bBv, napas - vb * .42 * Math.sin(Math.PI * clamp(buka * .98)) - .02 * halus(buka, .9, 1), 62, 6.5); bB = clamp(bB, -.5, .5);
-    UA.set(bA, tutup * .05 * Math.sin(T * W6 + 2), .012 * tutup, T * W6); UB.set(bB, tutup * .05 * Math.sin(T * W6 + 2) + vb * .1 * Math.sin(Math.PI * clamp(buka)), .012 * tutup + .02 * Math.abs(vb), T * W6);
+    UA.set(bA, tutup * .05 * Math.sin(T * (w6 || .7) + 2), .012 * tutup, T * (w6 || 1.2)); UB.set(bB, tutup * .05 * Math.sin(T * (w6 || .7) + 2) + vb * .1 * Math.sin(Math.PI * clamp(buka)), .012 * tutup + .02 * Math.abs(vb), T * (w6 || 1.2));
     if (Math.abs(lama - buka) > 1e-4) { const lip = halus(buka, .1, 1); titik(pr, HB, () => 0, lip); if (lip < 1) for (let i = 0; i <= N; i++) { pr[i][1] = lerp(PT, pr[i][1], lip); pr[i][0] = lerp(i / N * W, pr[i][0], lip); } bR.sisi(pr); bL.sisi(pr); lama = buka; }
     const i0 = Math.max(0, Math.floor(posisi)), t = clamp(posisi - i0); if (Math.abs(t - lamaT) > 1e-5 && Math.abs(t - lamaT) < .5) { arahT = t > lamaT ? 1 : -1; if (t > .93) aLv += dt * 2.2; if (t < .07) aRv += dt * 2.2; } lamaT = t;
     const lp = halus(buka, .5, 1); [aL, aLv] = pg(aL, aLv, .042 * lp, 90, 7); [aR, aRv] = pg(aR, aRv, .034 * lp, 90, 7); aL = Math.max(0, aL); aR = Math.max(0, aR); bL.lembar(pr, aL, T); bR.lembar(pr, aR, T);

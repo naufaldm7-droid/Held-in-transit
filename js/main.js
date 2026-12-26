@@ -2,7 +2,7 @@ import {THREE, M, W, H, PT, KLIP, muatTekstur, buatMaterial, lerp, clamp, halus,
 import {buatDunia} from './dunia.js';
 import {buatBuku} from './buku.js';
 import {ADEGAN} from './adegan.js';
-import {CERITA, N, $, sek, cat, tik, tampil, tandai, hubungkan} from './naskah.js';
+import {CERITA, N, $, sek, cat, tik, hubungkan} from './naskah.js';
 import {buatSuara} from './suara.js';
 
 const FILM = new URLSearchParams(location.search).has('film') || window.FILM, HP = matchMedia('(pointer:coarse)').matches, TENANG = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -11,11 +11,12 @@ const kan = $('#panggung'), S = buatSuara();
 let renderer; try { renderer = new THREE.WebGLRenderer({canvas: kan, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!FILM}); } catch (e) { document.body.classList.add('tanpa3d'); }
 
 const ks = sek.map(s => [...s.querySelectorAll('.k')]);
+const PAKSA = new URLSearchParams(location.search).has('3d'); // ?3d: jangan pernah pindah ke versi ringan
 const keKlip = () => { try { sessionStorage.setItem('mesin', 'klip'); } catch (e) {} location.reload(); };
 
 const jeda = () => FILM ? 0 : new Promise(r => { const c = new MessageChannel(); requestAnimationFrame(() => c.port2.postMessage(0)); c.port1.onmessage = r; setTimeout(r, 60); }); // beri napas ke peramban
 export async function mulai() {
-  if (!renderer) return keKlip();
+  if (!renderer) return false;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.localClippingEnabled = true; renderer.info.autoReset = !FILM;
   const man = new THREE.LoadingManager(), siap = new Promise(r => man.onLoad = r); 
   const TEKS = muatTekstur(man, Math.min(8, renderer.capabilities.getMaxAnisotropy()));
@@ -25,10 +26,10 @@ export async function mulai() {
   const A = []; for (let i = 0; i < N; i++) { const a = ADEGAN[CERITA[i].adegan](); a.k = 0; a.waktu = 0; a.g.visible = false; pg.add(a.g); A.push(a); a.parts.forEach(p => p.y = p.o.position.y); await jeda(); }
 
   // ---------- keadaan ----------
-  let P = -1, Pv = 0, tuju = -1, seret = null, dik = 0, wd = 0, T = 0, aktif = -1, sentuh = {x: 0, y: 0, hx: 0, hy: 0}, putarX = 0, putarV = 0, sr = -1, tinggi = 0, lebar = 0, usia = 0;
+  let P = -1, Pv = 0, tuju = -1, seret = null, dik = 0, wd = 0, T = 0, aktif = -1, sentuh = {x: 0, y: 0, hx: 0, hy: 0}, putarX = 0, putarV = 0, sr = -1, tinggi = 0, lebar = 0, usia = 0, mati = 0;
   const cam = D.cam, tgt = new THREE.Vector3(), ray = new THREE.Raycaster(), nd = new THREE.Vector2(), tmp = new THREE.Vector3(), bid = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.02);
   let dpr = Math.min(window.devicePixelRatio || 1, HP ? 2 : 1.75); if (Q.dpr) dpr = Q.dpr;
-  const ukur = () => { const w = innerWidth, h = innerHeight; if (document.activeElement?.tagName === 'INPUT' && w === lebar) return; lebar = w; tinggi = h; D.ukur(w, h, dpr); }; addEventListener('resize', ukur); ukur();
+  const ukur = () => { if (mati) return; const w = innerWidth, h = innerHeight; if (document.activeElement?.tagName === 'INPUT' && w === lebar) return; lebar = w; tinggi = h; D.ukur(w, h, dpr); }; addEventListener('resize', ukur); ukur();
 
   const ke = i => { i = clamp(i, -1, N - 1); if (i === tuju) return; if (tuju < 0 && i >= 0) { S.denting(4, .05); } else S.kertas(); tuju = i; document.body.classList.toggle('terbuka', i >= 0); };
   const ketukAdegan = i => { const a = A[i]; if (!a || a.k < .85) return; const r = a.tap(); if (!r) return; D.tebar(0, PT + .7, .2, 26, 1.1, .5); S[r === 'peluit' ? 'peluit' : 'denting'](r === 'bintang' ? 6 : 3); if (i === N - 1) setTimeout(() => document.body.classList.add('surat'), 700); };
@@ -43,10 +44,9 @@ export async function mulai() {
     const gx = sempit ? 0 : lerp(0, -.17, o), gy = sempit ? lerp(-.005, -.112, o) : lerp(0, -.03, o); cam.setViewOffset(lebar, tinggi, gx * lebar, gy * tinggi, lebar, tinggi); D.fokus.value = .5 + gy * .8;
   }
   function teks(dt) {
-    if (!FILM) { const i = Math.round(P); tampil(i >= 0 && Math.abs(P - i) < .16 && A[i].waktu > .1 ? i : -1); if (i !== sr) { sr = i; tandai(i); } return; }
     for (let i = 0; i < N; i++) { const jauh = Math.abs(P - i), on = jauh < .3 && A[i].waktu > 0, z = A[i].waktu * (FILM ? 1.45 : 1), pudar = clamp(1 - jauh / .22); if (!on) { if (sek[i].dataset.on) { sek[i].style.visibility = cat[i].style.visibility = 'hidden'; delete sek[i].dataset.on; } continue; }
       sek[i].dataset.on = 1; sek[i].style.visibility = 'visible'; sek[i].style.opacity = pudar; sek[i].style.transform = `translateX(${(i - P) * 60}px)`;
-      if (z < 6.5 || sek[i].dataset.r !== '1') { ks[i].forEach((w, j) => { const nb = ks[i].length, m = j === 0 ? .15 : .75 + j * .075 + (w.closest('.bait') ? .5 : 0), r = halus(z, m, m + (j ? .85 : 1.3)); w.style.opacity = r; w.style.filter = r < .995 ? `blur(${((1 - r) * (j ? 9 : 14)).toFixed(1)}px)` : 'none'; w.style.transform = r < 1 ? `translateY(${((1 - r) * 12).toFixed(1)}px)` : 'none'; }); sek[i].dataset.r = z > 6.5 ? '1' : '0'; }
+      if (z < 6.5 || sek[i].dataset.r !== '1') { ks[i].forEach((w, j) => { const nb = ks[i].length, m = j === 0 ? .15 : .75 + j * .075 + (w.closest('.bait') ? .5 : 0), r = halus(z, m, m + (j ? .85 : 1.3)); if (w.r === r) return; w.r = r; w.style.opacity = r; w.style.filter = r < .995 ? `blur(${((1 - r) * (j ? 9 : 14)).toFixed(1)}px)` : 'none'; w.style.transform = r < 1 ? `translateY(${((1 - r) * 12).toFixed(1)}px)` : 'none'; }); sek[i].dataset.r = z > 6.5 ? '1' : '0'; }
       const c = halus(z, 2.6, 3.8) * pudar; cat[i].style.visibility = c > .01 ? 'visible' : 'hidden'; cat[i].style.opacity = c; }
     const n = clamp(Math.round(P), -1, N - 1); if (n !== sr) { sr = n; tik.forEach((b, i) => b.toggleAttribute('aria-current', i === n)); }
   }
@@ -82,7 +82,6 @@ export async function mulai() {
     const dx = e.clientX - s.x; let t = s.basis; if (Math.abs(s.v) > .25 || Math.abs(dx) > lebar * .2) t = s.basis + (((Math.abs(s.v) > .25 ? s.v : dx) < 0) ? 1 : -1); t = clamp(t, -1, N - 1); if (t === s.basis) tuju = t; else { tuju = s.basis; ke(t); } };
   kan.addEventListener('pointerup', lepas); kan.addEventListener('pointercancel', e => { if (seret) { tuju = seret.basis; seret = null; } });
   addEventListener('deviceorientation', e => { if (e.gamma == null || !HP) return; sentuh.x = clamp(e.gamma / 28, -1, 1); sentuh.y = clamp((e.beta - 48) / 34, -1, 1); });
-  hubungkan({ke, ketuk: ketukAdegan, nama(n) { A[N - 1].nama(n); D.tebar(0, PT + .8, .5, 60, 1.6, .8); }, get i() { return tuju; }}, S);
 
   // Siapkan dunia satu per satu di kanvas mungil: tekstur, shader (paralel), lalu satu gambar uji.
   async function hangatkan(a) {
@@ -91,12 +90,24 @@ export async function mulai() {
   const segera = !FILM && !Q.cepat; let sisa = [];
   if (segera) { for (const t of Object.values(TEKS)) { renderer.initTexture(t); await jeda(); } D.ukur(64, 96, 1); }
   langkah(1 / 60); D.gambar(); // pengujian ini menyetel bidang potong, jadi shader berikutnya tepat sekali jadi
-  if (segera) { for (let i = 0; i < N; i++) { if (i > 0 && performance.now() > 9000) { sisa = A.slice(i); break; } await jeda(); await hangatkan(A[i]); } D.ukur(lebar, tinggi, dpr); }
+  // Timbang kemampuan perangkat selagi angka tahun masih berjalan: atur ketajaman, atau serahkan ke versi ringan.
+  const satu = new Uint8Array(4), gl = renderer.getContext(), gambarUji = () => { langkah(1 / 60); D.gambar(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, satu); };
+  async function timbang() {
+    P = tuju = 0; for (let i = 0; i < 50; i++) langkah(.05); let ms = 0;
+    for (let q = 0; q < 3; q++) { D.ukur(lebar, tinggi, dpr); gambarUji(); await jeda(); gambarUji(); await jeda(); ms = 1e9; for (let j = 0; j < 3; j++) { const t = performance.now(); gambarUji(); ms = Math.min(ms, performance.now() - t); await jeda(); } if (ms <= 20 || dpr <= 1) break; dpr = Math.max(1, dpr * Math.sqrt(17 / ms)); }
+    window.TIMBANG = [Math.round(ms), +dpr.toFixed(2)]; P = tuju = -1; for (let i = 0; i < 3; i++) langkah(.05); D.basah = 0; return ms < 42; }
+  if (segera) {
+    const t0 = performance.now(); await jeda(); await hangatkan(A[0]); await jeda();
+    if (!PAKSA && !window.QX && (performance.now() - t0 > 7000 || !await timbang())) { mati = 1; S.suasana(0, 0); for (const e of [...sek, ...cat, ...ks.flat()]) { e.style.opacity = e.style.visibility = e.style.filter = e.style.transform = ''; } renderer.dispose(); renderer.forceContextLoss(); return false; }
+    D.ukur(64, 96, 1); const t1 = performance.now(); for (let i = 1; i < N; i++) { if (performance.now() - t1 > 5000) { sisa = A.slice(i); break; } await jeda(); await hangatkan(A[i]); } D.ukur(lebar, tinggi, dpr); }
+  hubungkan({ke, ketuk: ketukAdegan, nama(n) { A[N - 1].nama(n); D.tebar(0, PT + .8, .5, 60, 1.6, .8); }, get i() { return tuju; }}, S);
   D.U.terang.value = 0; P = tuju = -1; Pv = 0; T = 0;
   if (!FILM) { langkah(1 / 60); D.gambar(); D.U.terang.value = 0; } else document.body.classList.add('siap');
   window.HIT = {langkah, gambar: D.gambar, D, A, ke, loncat(i) { P = tuju = i; Pv = 0; }, ketuk: ketukAdegan, set P(v) { P = v; Pv = 0; }, get P() { return P; }, get T() { return T; }, tahan(v) { tuju = v; }, putar(v) { putarX = v; }, ukur, renderer};
-  if (FILM) return;
-  (async () => { for (const a of sisa) { await new Promise(r => setTimeout(r, 350)); if (P > -.98 || a.k > 0) continue; await renderer.compileAsync(a.g, cam, D.scene).catch(() => 0); } })();
-  let lalu = performance.now(), n = -30, sum = 0; const putaran = now => { requestAnimationFrame(putaran); const ms = now - lalu; lalu = now; if (document.hidden) return; langkah(Math.min(.05, ms / 1000)); D.gambar(); if (ms < 200) { if (n >= 0) sum += ms; if (++n === 50) { const r = sum / n; n = sum = 0; if (r > 24 && dpr > .8) { dpr = Math.max(.8, dpr * .75); D.ukur(lebar, tinggi, dpr); } else if (r > 45) keKlip(); } } };
-  requestAnimationFrame(putaran);
+  if (FILM) return true;
+  (async () => { while (sisa.length) { await new Promise(r => setTimeout(r, 300)); if (seret || P !== tuju || document.hidden) continue; const j = Math.max(0, sisa.findIndex(a => A.indexOf(a) > tuju)), a = sisa.splice(j, 1)[0]; if (a.k <= 0) await renderer.compileAsync(a.g, cam, D.scene).catch(() => 0); } })(); // sisanya disiapkan saat buku diam
+  // jaga kelancaran: turunkan ketajaman sedikit demi sedikit; kalau layarnya memang dibatasi 30 gambar/detik, kembalikan
+  let lalu = performance.now(), n = -30, sum = 0, dulu = null, diam = 0; const putaran = now => { requestAnimationFrame(putaran); const ms = now - lalu; lalu = now; if (document.hidden) return; langkah(Math.max(0, Math.min(.05, ms / 1000))); D.gambar(); if (window.QX || diam || ms > 200 || ms <= 0) return; if (n >= 0) sum += ms; if (++n < 45) return;
+    const r = sum / n; n = sum = 0; if (dulu && r > dulu.r * .9 && r < 40) { dpr = dulu.dpr; diam = 1; D.ukur(lebar, tinggi, dpr); } else if (r > 22 && dpr > 1) { dulu = {r, dpr}; dpr = Math.max(1, dpr * Math.max(.65, Math.sqrt(16 / r))); n = -10; D.ukur(lebar, tinggi, dpr); } else if (r > 42 && !PAKSA) keKlip(); else dulu = null; };
+  requestAnimationFrame(putaran); return true;
 }

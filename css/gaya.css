@@ -53,3 +53,5 @@ h2{font-weight:400}.kalau{display:block;font:400 clamp(26px,min(9.5vw,4.6vh),50p
 #namamu{position:absolute;z-index:99999;left:36.8%;width:27%;top:60.6%;font:400 calc(var(--W,390px)*.06*var(--n,1))/1 Rozan,cursive;text-transform:uppercase;color:#1c2550;opacity:0;white-space:nowrap;transform:translateY(-50%)}#namamu.on{opacity:.92;transition:opacity 1.6s}
 .lebar #klip .isi{-webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000);mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000)}.lebar #klip{background:#050b16}
 .tunggu #rel::after{animation:tg 1s ease-in-out infinite alternate}@keyframes tg{to{background:var(--e)}}
+
+.m3d .k,.m3d #naskah section,.m3d .cat{transition:none}
