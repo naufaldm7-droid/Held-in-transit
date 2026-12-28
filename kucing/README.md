@@ -1,20 +1,25 @@
 # Amplop, Kucing Pos dari Purwosari
 
-Game 3D dunia terbuka di peramban. Kamu menjadi Amplop, kucing oren yang mencari tujuh kotak surat di Solo.
+Game 3D dunia terbuka di peramban. Kamu menjadi kucing pos yang mencari tujuh kotak surat di Purwosari, Solo. Ada dua kucing yang bisa dipilih: Amplop (oren putih) dan Prangko (loreng abu-abu putih).
 
 - Satu berkas: `index.html`. Semua digambar di perangkat pemain, tanpa server.
+- Di HP, layar selalu lanskap. Kalau HP dipegang tegak, dunianya yang diputar.
 - Alamat setelah digabung ke `main`: https://naufaldm7-droid.github.io/held-in-transit/kucing/
 
 ## Kendali
 
 | HP | Komputer |
 |---|---|
-| Geser di kiri: jalan, makin jauh makin cepat | WASD, Shift untuk lari |
+| Geser di kiri: jalan, makin jauh makin cepat | W A S D, tahan untuk berlari |
 | Geser di kanan: melihat | Seret tetikus |
-| Lompat, tahan di depan tembok atau pipa talang untuk memanjat | Spasi |
-| Tombol tengah berubah sesuai keadaan | E |
-| Meong | F |
-| Menu: mode rekam, mata kucing, mutu gambar | P, V |
+| Lompat. Dua kali untuk lompat ganda, tahan di depan tembok atau pipa talang untuk memanjat | Shift |
+| Meong: orang menoleh | Spasi |
+| Endus: butir emas menunjukkan jalan | E |
+| Tombol tengah berubah sesuai keadaan | E, atau Q untuk mencakar |
+| Kamera: Berburu Kenangan | F |
+| Menu: ganti kucing, mode rekam dan film, mata kucing, mutu gambar | Esc, V |
+
+Darah, tenaga, dan kenyang terlihat di kiri atas. Makanan ada di sekitar lima puluh sudut kota dan muncul lagi setelah beberapa menit. Orang yang ramah juga mau memberi makan.
 
 ## Peta
 
@@ -42,9 +47,15 @@ Data OpenStreetMap berlisensi ODbL. Saat data itu dipakai, tulisan "Data peta ©
 - `src/ramai.js`: gerobak wedangan, bangku, tiang dan kabel, pot, gulma, daun kering, peta noda.
 - `src/jalur.js`: jalur pejalan kaki yang menghindari benda.
 - `src/kota.js`: jalan, stasiun, pasar, taman, letak kotak surat.
-- `src/main.js`: misi, isi surat (`SURAT`), kamera, tabrakan.
-- `src/makhluk.js`: bentuk dan gerak kucing, anjing, orang.
-- `src/kendaraan.js`: jadwal kereta (`jadwalJalan`), bus, motor, becak.
+- `src/layang.js`: kawasan Purwosari: flyover, lengkung, pagar, parkiran, loket, peron, gedung di selatan jalan.
+- `src/acuan.js`: tenda angkringan, Gang Batik, burung.
+- `src/main.js`: misi (`MISI`), isi surat (`SURAT`), gerak kucing, darah dan tenaga, tampilan.
+- `src/bekal.js`: makanan (`SUDUT`, `JENIS`), jejak bau, riak suara, surat yang melayang.
+- `src/kamera.js`: kamera pengikut, adegan lambat, film otomatis, sepuluh tempat kenangan (`TEMPAT`).
+- `src/kucing.js`: dua kucing, bulu, sikap, tas pos.
+- `src/orang.js`: orang dengan tulang, pakaian, dan kegiatan (`KEG`).
+- `src/makhluk.js`: anjing dan bayangan di kaki.
+- `src/kendaraan.js`: mobil, motor, bus, becak, kereta (`jadwalJalan`), jam macet (`kepadatan`).
 - `src/langit.js`: langit dan awan tiap jam, hujan, kabut, asap.
 - `src/inti.js`: tekstur, bahan, bayangan, pantulan, warna film.
 
@@ -56,6 +67,6 @@ Setelah mengubah: `npm install` sekali, lalu `npm run susun`.
 - Rel di bahu selatan Jalan Slamet Riyadi: Antara Jateng, https://jateng.antaranews.com/berita/563119/
 - Tinggi dan jarak lampu, ukuran bangku city walk: Sinektika 13(1), 2013, https://journals.ums.ac.id/sinektika/article/download/703/435
 
-Kota ini dipadatkan dan disederhanakan. Nama toko, isi toko, dan jadwal kereta rekaan.
+Kota ini dipadatkan dan disederhanakan. Nama toko dan gedung, isi toko, serta jadwal kereta rekaan.
 
 Three.js (MIT). Huruf Jost (SIL OFL). Huruf Rozan dibuat dari tulisan tangan N. Rozan.
