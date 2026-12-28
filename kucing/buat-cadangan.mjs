@@ -1,0 +1,10 @@
+// Menulis data/purwosari.cadangan.json: tata letak pengganti dalam format Overpass. BUKAN ekspor OpenStreetMap.
+import fs from 'fs';
+const O = { lat: -7.5617, lon: 110.7965 }, KX = 111320 * Math.cos(O.lat * Math.PI / 180), KZ = 110574, f = x => +x.toFixed(7), ll = (x, z) => ({ lat: f(O.lat - z / KZ), lon: f(O.lon + x / KX) });
+const A = 10, B = 170, zc = s => A * Math.sin(s / B), sd = s => Math.atan(A / B * Math.cos(s / B)), P = (s, t) => { const a = sd(s); return ll(s - Math.sin(a) * t, zc(s) + Math.cos(a) * t); };
+let a = 44; const r = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const E = []; let id = 1; const jalur = (t, tags, s0 = -250, s1 = 950) => { const geometry = []; for (let s = s0; s <= s1; s += 25) geometry.push(P(s, t)); E.push({ type: 'way', id: id++, tags, geometry }); };
+jalur(2, { highway: 'primary', name: 'Jalan Slamet Riyadi', oneway: 'yes', lanes: '3', width: '10.5' }); jalur(-2, { highway: 'primary', name: 'Jalan Slamet Riyadi', note: 'jalur lambat', lanes: '1', width: '3.5' }); jalur(10.8, { railway: 'rail', gauge: '1067', name: 'Purwosari - Solo Kota' }); jalur(-11, { highway: 'footway', width: '7' }); jalur(17, { highway: 'footway', name: 'City Walk', width: '8.4' });
+for (let s = -180; s < 880; s += 20) E.push({ type: 'node', id: id++, tags: { highway: 'street_lamp' }, ...P(s, -8.4) }); for (let s = -185; s < 880; s += 10) E.push({ type: 'node', id: id++, tags: { natural: 'tree' }, ...P(s, 8.4) });
+for (const [t0, t1] of [[-31, -15], [21, 37]]) { let s = -178; while (s < 372) { const w = 4.2 * (1 + Math.floor(r() * 2.5)) + r() * .8; E.push({ type: 'way', id: id++, tags: { building: 'retail', 'building:levels': String(1 + Math.floor(r() * 2.7)) }, geometry: [P(s, t0), P(s + w, t0), P(s + w, t1), P(s, t1), P(s, t0)] }); s += w + (r() < .1 ? 1.5 + r() * 2 : .02); } }
+fs.writeFileSync('data/purwosari.cadangan.json', JSON.stringify({ catatan: 'Tata letak pengganti dengan proporsi jalan yang wajar. Bukan data OpenStreetMap.', elements: E })); console.log(E.length, 'unsur');
