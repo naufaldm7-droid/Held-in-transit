@@ -4,7 +4,7 @@ Game 3D dunia terbuka di peramban. Kamu menjadi kucing pos yang mencari tujuh ko
 
 - Satu berkas: `index.html`. Semua digambar di perangkat pemain, tanpa server.
 - Di HP, layar selalu lanskap. Kalau HP dipegang tegak, dunianya yang diputar.
-- Alamat setelah digabung ke `main`: https://naufaldm7-droid.github.io/held-in-transit/kucing/
+- Alamat main: https://naufaldm7-droid.github.io/Held-in-transit/kucing/
 
 ## Kendali
 
